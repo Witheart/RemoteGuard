@@ -227,4 +227,23 @@ int ClampOpacityPercent(int opacity) {
     return opacity;
 }
 
+bool NeedsAutoStartPathUpdate(const std::wstring& registeredValue, const std::wstring& currentExePath) {
+    std::wstring trimmedReg = TrimWhitespace(registeredValue);
+    std::wstring trimmedExe = TrimWhitespace(currentExePath);
+    if (trimmedReg.empty() || trimmedExe.empty()) {
+        return false;
+    }
+
+    std::wstring expected = L"\"" + trimmedExe + L"\"";
+    if (trimmedReg.size() != expected.size()) {
+        return true;
+    }
+    for (size_t i = 0; i < expected.size(); ++i) {
+        if (ToLowerW(trimmedReg[i]) != ToLowerW(expected[i])) {
+            return true;
+        }
+    }
+    return false;
+}
+
 }  // namespace rg

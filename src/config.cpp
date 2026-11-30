@@ -110,4 +110,41 @@ bool SetAutoStartEnabled(bool enabled) {
     return rc == ERROR_SUCCESS;
 }
 
+bool SyncAutoStartPathIfEnabled() {
+    HKEY key = nullptr;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, kRunRegPath, 0, KEY_READ, &key) != ERROR_SUCCESS) {
+        return false;
+    }
+
+    DWORD type = 0;
+    DWORD bytes = 0;
+    LONG rc = RegQueryValueExW(key, kRunValueName, nullptr, &type, nullptr, &bytes);
+    if (rc != ERROR_SUCCESS || bytes <= sizeof(wchar_t) || (type != REG_SZ && type != REG_EXPAND_SZ)) {
+        RegCloseKey(key);
+        return false;
+    }
+
+    std::wstring registeredValue(bytes / sizeof(wchar_t), L'\0');
+    rc = RegQueryValueExW(
+        key,
+        kRunValueName,
+        nullptr,
+        &type,
+        reinterpret_cast<LPBYTE>(registeredValue.data()),
+        &bytes);
+    RegCloseKey(key);
+    if (rc != ERROR_SUCCESS) {
+        return false;
+    }
+
+    while (!registeredValue.empty() && registeredValue.back() == L'\0') {
+        registeredValue.pop_back();
+    }
+
+    if (!NeedsAutoStartPathUpdate(registeredValue, GetCurrentExePath())) {
+        return false;
+    }
+    return SetAutoStartEnabled(true);
+}
+
 }  // namespace rg

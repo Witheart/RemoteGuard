@@ -54,4 +54,7 @@ bool IsRemoteControlWindowTitle(const std::wstring& title);
 /// Clamps opacity to supported range and maps WatermarkSize safely.
 int ClampOpacityPercent(int opacity);
 
+/// Returns true if an existing Run registry entry should be updated to the quoted current executable path.
+bool NeedsAutoStartPathUpdate(const std::wstring& registeredValue, const std::wstring& currentExePath);
+
 }  // namespace rg

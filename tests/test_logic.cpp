@@ -151,6 +151,25 @@ void TestDetectorLiveEnvironment() {
     EXPECT_FALSE(snap.sunlogin.installDir.empty());
 }
 
+void TestAutoStartPathSyncHelper() {
+    const std::wstring exe = L"C:\\software\\RemoteGuard\\RemoteGuard.exe";
+
+    // Exact quoted match (same case and different case): no update needed.
+    EXPECT_FALSE(NeedsAutoStartPathUpdate(L"\"C:\\software\\RemoteGuard\\RemoteGuard.exe\"", exe));
+    EXPECT_FALSE(NeedsAutoStartPathUpdate(L"  \"c:\\SOFTWARE\\remoteguard\\RemoteGuard.EXE\"  ", exe));
+
+    // Different directory (executable moved): update needed.
+    EXPECT_TRUE(NeedsAutoStartPathUpdate(L"\"F:\\0001_CODE\\antigravity_workspace\\RemoteGuard\\dist\\RemoteGuard.exe\"", exe));
+
+    // Unquoted matching path: normalize to quoted entry.
+    EXPECT_TRUE(NeedsAutoStartPathUpdate(L"C:\\software\\RemoteGuard\\RemoteGuard.exe", exe));
+
+    // Empty registered value or empty current path: never trigger update.
+    EXPECT_FALSE(NeedsAutoStartPathUpdate(L"", exe));
+    EXPECT_FALSE(NeedsAutoStartPathUpdate(L"   ", exe));
+    EXPECT_FALSE(NeedsAutoStartPathUpdate(L"\"C:\\software\\RemoteGuard\\RemoteGuard.exe\"", L""));
+}
+
 }  // namespace
 
 int main() {
@@ -159,6 +178,7 @@ int main() {
     TestPathAndFilenameHelpers();
     TestFileLockProbe();
     TestDetectorLiveEnvironment();
+    TestAutoStartPathSyncHelper();
 
     if (gFailures == 0) {
         std::printf("All RemoteGuard unit tests passed.\n");

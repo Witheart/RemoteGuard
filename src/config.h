@@ -16,4 +16,7 @@ bool GetAutoStartEnabled();
 /// Enables or disables automatic launch at Windows user logon via HKCU\...\Run.
 bool SetAutoStartEnabled(bool enabled);
 
+/// If auto-start is already enabled, updates HKCU\...\Run when the executable path changed.
+bool SyncAutoStartPathIfEnabled();
+
 }  // namespace rg

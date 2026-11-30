@@ -54,6 +54,9 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
 
     {
         rg::AppConfig cfg = rg::LoadConfig();
+        if (!smokeTest && cfg.autoStart) {
+            rg::SyncAutoStartPathIfEnabled();
+        }
         rg::RemoteDetector detector;
         rg::OverlayManager overlay(hInstance);
 
