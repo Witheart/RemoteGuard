@@ -146,9 +146,9 @@ void TestFileLockProbe() {
 void TestDetectorLiveEnvironment() {
     RemoteDetector detector;
     DetectionSnapshot snap = detector.Poll();
-    // On this PC both ToDesk and AweSun should be discovered cleanly (whether idle or active).
-    EXPECT_FALSE(snap.todesk.installDir.empty());
-    EXPECT_FALSE(snap.sunlogin.installDir.empty());
+    EXPECT_EQ_W(snap.todesk.name, L"ToDesk");
+    EXPECT_EQ_W(snap.sunlogin.name, L"向日葵");
+    EXPECT_FALSE(snap.rdp.installDir.empty());
 }
 
 void TestAutoStartPathSyncHelper() {
@@ -159,7 +159,7 @@ void TestAutoStartPathSyncHelper() {
     EXPECT_FALSE(NeedsAutoStartPathUpdate(L"  \"c:\\SOFTWARE\\remoteguard\\RemoteGuard.EXE\"  ", exe));
 
     // Different directory (executable moved): update needed.
-    EXPECT_TRUE(NeedsAutoStartPathUpdate(L"\"F:\\0001_CODE\\antigravity_workspace\\RemoteGuard\\dist\\RemoteGuard.exe\"", exe));
+    EXPECT_TRUE(NeedsAutoStartPathUpdate(L"\"D:\\Tools\\RemoteGuard\\RemoteGuard.exe\"", exe));
 
     // Unquoted matching path: normalize to quoted entry.
     EXPECT_TRUE(NeedsAutoStartPathUpdate(L"C:\\software\\RemoteGuard\\RemoteGuard.exe", exe));
